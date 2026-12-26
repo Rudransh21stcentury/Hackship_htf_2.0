@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Search Engine — Hack the Flame 2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ef4444'/%3E%3Cstop offset='1' stop-color='%237f1d1d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ccircle cx='14.5' cy='14.5' r='6.5' fill='none' stroke='white' stroke-width='2.2'/%3E%3Ccircle cx='14.5' cy='14.5' r='2.2' fill='white'/%3E%3Cpath d='M19.5 19.5L25 25M14.5 5.5v2.5M14.5 21v2.5M5.5 14.5h2.5M21 14.5h2.5' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fbf7f7;
+      --bg-glow-1: rgba(220, 38, 38, 0.13);
+      --bg-glow-2: rgba(153, 27, 27, 0.09);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-2: #f8eff0;
+      --surface-3: #f0e1e3;
+      --border: rgba(127, 29, 29, 0.11);
+      --border-strong: rgba(127, 29, 29, 0.22);
+      --text: #18090b;
+      --text-2: #4a2328;
+      --muted: #7a5257;
+      --accent: #dc2626;
+      --accent-2: #991b1b;
+      --accent-hover: #b91c1c;
+      --accent-soft: rgba(220, 38, 38, 0.10);
+      --blue-soft: rgba(153, 27, 27, 0.09);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.11);
+      --warn: #b45309;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --bad: #b91c1c;
+      --bad-soft: rgba(185, 28, 28, 0.12);
+      --grad-brand: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #7f1d1d 100%);
+      --grad-btn: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      --grad-ok: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow-sm: 0 1px 2px rgba(69, 10, 10, 0.06);
+      --shadow: 0 12px 32px -12px rgba(127, 29, 29, 0.12), 0 2px 6px rgba(69, 10, 10, 0.05);
+      --shadow-hover: 0 16px 36px -14px rgba(127, 29, 29, 0.20), 0 4px 10px rgba(69, 10, 10, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-display: "Press Start 2P", "Silkscreen", ui-monospace, monospace;
+      --font-ui: "Silkscreen", ui-monospace, "Courier New", monospace;
+      --font-mono: "VT323", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e0708;
+      --bg-glow-1: rgba(239, 68, 68, 0.20);
+      --bg-glow-2: rgba(153, 27, 27, 0.16);
+      --surface: rgba(24, 12, 14, 0.80);
+      --surface-solid: #170b0d;
+      --surface-2: rgba(44, 21, 25, 0.72);
+      --surface-3: rgba(66, 30, 36, 0.58);
+      --border: rgba(248, 113, 113, 0.15);
+      --border-strong: rgba(248, 113, 113, 0.30);
+      --text: #fef2f2;
+      --text-2: #f5d0d3;
+      --muted: #b88c91;
+      --accent: #f87171;
+      --accent-2: #fb7185;
+      --accent-hover: #ef4444;
+      --accent-soft: rgba(248, 113, 113, 0.16);
+      --blue-soft: rgba(244, 63, 94, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --bad: #fca5a5;
+      --bad-soft: rgba(239, 68, 68, 0.20);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
+      --shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(248, 113, 113, 0.05) inset;
+      --shadow-hover: 0 22px 48px -18px rgba(127, 29, 29, 0.38);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e0708;
+        --bg-glow-1: rgba(239, 68, 68, 0.20);
+        --bg-glow-2: rgba(153, 27, 27, 0.16);
+        --surface: rgba(24, 12, 14, 0.80);
+        --surface-solid: #170b0d;
+        --surface-2: rgba(44, 21, 25, 0.72);
+        --surface-3: rgba(66, 30, 36, 0.58);
+        --border: rgba(248, 113, 113, 0.15);
+        --border-strong: rgba(248, 113, 113, 0.30);
+        --text: #fef2f2;
+        --text-2: #f5d0d3;
+        --muted: #b88c91;
+        --accent: #f87171;
+        --accent-2: #fb7185;
+        --accent-hover: #ef4444;
+        --accent-soft: rgba(248, 113, 113, 0.16);
+        --blue-soft: rgba(244, 63, 94, 0.15);
+        --ok: #34d399;
+        --ok-soft: rgba(52, 211, 153, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --bad: #fca5a5;
+        --bad-soft: rgba(239, 68, 68, 0.20);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.42);
+        --shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(248, 113, 113, 0.05) inset;
+        --shadow-hover: 0 22px 48px -18px rgba(127, 29, 29, 0.38);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 420px at 8% -5%, var(--bg-glow-1), transparent 62%),
+        radial-gradient(850px 420px at 92% 0%, var(--bg-glow-2), transparent 60%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.55;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+      font-smooth: never;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 14px 14px 36px; }
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--grad-brand);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 24px -8px rgba(220, 38, 38, 0.58);
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1.45;
+    }
+
+    .event-pill {
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(220, 38, 38, 0.24);
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.8rem;
+      animation: fadeDown 0.32s var(--ease);
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .stat-item span.val {
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .stat-saved-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 400;
+    }
+
+    .theme-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.16s var(--ease), border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    /* Pipeline stepper */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px 5px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--muted);
+      transition: all 0.25s var(--ease);
+    }
+
+    .pipe-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 400;
+      background: var(--surface-2);
+      color: var(--muted);
+      transition: all 0.25s var(--ease);
+    }
+
+    .pipe-step.active {
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .pipe-step.active .pipe-num {
+      background: var(--grad-btn);
+      color: #fff;
+    }
+
+    .pipe-step.done {
+      border-color: rgba(5, 150, 105, 0.28);
+      color: var(--text-2);
+    }
+
+    .pipe-step.done .pipe-num {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .pipe-arrow {
+      color: var(--muted);
+      opacity: 0.55;
+      font-size: 0.85rem;
+      user-select: none;
+    }
+
+    /* Mode switch + Direct URL fetch */
+    .search-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .mode-btn {
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 400;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+    }
+
+    .mode-btn.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-soft);
+    }
+
+    .ingest-form {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 260px;
+      max-width: 520px;
+    }
+
+    .ingest-form input[type="url"] {
+      flex: 1;
+      padding: 7px 11px;
+      font-size: 0.96rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      font-family: var(--font-mono);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .ingest-form input[type="url"]:focus {
+      border-color: var(--accent-2);
+      background: var(--surface-solid);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    .btn-fetch {
+      background: var(--blue-soft);
+      color: var(--accent-2);
+      border: 1px solid rgba(185, 28, 28, 0.26);
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .btn-fetch:hover {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Search Card */
+    .search-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 18px;
+      transition: box-shadow 0.25s var(--ease), border-color 0.25s ease;
+    }
+
+    .search-card:focus-within {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .search-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .search-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .input-wrap { grid-column: 1 / -1; }
+      .btn-search { grid-column: 1 / -1; }
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .kbd-hint {
+      position: absolute;
+      right: 11px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .input-wrap input[type="text"] {
+      padding: 11px 38px 11px 40px;
+      font-size: 0.95rem;
+    }
+
+    select {
+      width: auto;
+      min-width: 142px;
+      padding: 11px 32px 11px 12px;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      font-weight: 400;
+    }
+
+    input[type="text"]:hover, select:hover {
+      border-color: var(--border-strong);
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface-solid);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    button {
+      font-family: inherit;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s var(--ease), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--grad-btn);
+      color: #fff;
+      padding: 11px 18px;
+      box-shadow: 0 8px 18px -8px rgba(220, 38, 38, 0.65);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 22px -8px rgba(220, 38, 38, 0.80);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary.compact {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--text-2);
+      border-color: var(--border);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+      font-weight: 400;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-solid);
+    }
+
+    .btn-ghost.copied {
+      color: var(--ok);
+      border-color: rgba(5, 150, 105, 0.35);
+      background: var(--ok-soft);
+    }
+
+    .examples {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .examples-label {
+      font-weight: 400;
+      margin-right: 2px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* Main 4-column Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.94fr) minmax(255px, 0.96fr) minmax(320px, 1.25fr) minmax(280px, 1.05fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1279px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .panel-open {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 15px;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    @media (min-width: 1280px) {
+      .panel {
+        max-height: calc(100vh - 210px);
+        min-height: 460px;
+      }
+      .panel-body {
+        overflow-y: auto;
+        padding-right: 4px;
+        margin-right: -4px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
+      }
+      .panel-body::-webkit-scrollbar { width: 6px; }
+      .panel-body::-webkit-scrollbar-thumb {
+        background: var(--border-strong);
+        border-radius: 999px;
+      }
+      .panel-body::-webkit-scrollbar-track { background: transparent; }
+    }
+
+    .verify-context {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      line-height: 1.38;
+      color: var(--text-2);
+      word-break: break-word;
+    }
+
+    .verify-context mark {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(5, 150, 105, 0.35);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-weight: 400;
+    }
+
+    .verify-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .verify-textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      line-height: 1.35;
+      margin-top: 8px;
+    }
+
+    .history-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease;
+    }
+
+    .history-item:hover { border-color: var(--border-strong); }
+
+    .history-quote {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+    }
+
+    .pipe-step { cursor: pointer; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .step-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 400;
+    }
+
+    .meta-note {
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Item Cards */
+    .item-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      background: var(--surface-solid);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: transform 0.16s var(--ease), border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .item-card.animated {
+      opacity: 0;
+      animation: cardIn 0.34s var(--ease) forwards;
+    }
+
+    .item-card.clickable {
+      cursor: pointer;
+    }
+
+    .item-card.clickable:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .item-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-solid) 100%);
+      box-shadow: 0 0 0 1px var(--accent-soft), var(--shadow-sm);
+    }
+
+    .item-card.selected::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3.5px;
+      background: var(--grad-btn);
+    }
+
+    .item-card:last-child { margin-bottom: 2px; }
+
+    .item-title {
+      font-weight: 400;
+      font-size: 0.9rem;
+      line-height: 1.32;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .item-url {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 400;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+    .badge.accent { background: var(--blue-soft); color: var(--accent-2); border-color: transparent; }
+    .badge.rank { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+    .item-reason {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 9px;
+      line-height: 1.42;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Warnings */
+    .warning-box {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+      font-size: 0.77rem;
+      line-height: 1.4;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      animation: cardIn 0.28s var(--ease) both;
+    }
+
+    .warning-box.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+      border-color: rgba(220, 38, 38, 0.24);
+    }
+
+    .warning-box.info {
+      background: var(--blue-soft);
+      color: var(--accent-2);
+      border-color: rgba(185, 28, 28, 0.22);
+    }
+
+    .warning-code {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 0.71rem;
+      opacity: 0.92;
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    /* Savings summary */
+    .savings-card {
+      border: 1px solid rgba(5, 150, 105, 0.24);
+      background: linear-gradient(135deg, var(--ok-soft) 0%, var(--surface-solid) 75%);
+    }
+
+    .savings-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .savings-pct {
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0;
+      background: var(--grad-ok);
+      border-radius: 999px;
+      transition: width 0.65s var(--ease);
+    }
+
+    /* Structured Content */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 2px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-solid);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 400;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-2);
+    }
+
+    tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--accent-soft);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    pre {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 2px;
+      color: var(--text-2);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0 6px;
+      gap: 2px;
+    }
+
+    .tabs button {
+      border-radius: 7px;
+      padding: 4px 11px;
+      font-size: 0.75rem;
+      font-weight: 400;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+    }
+
+    .tabs button.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Multi-series Bar Chart */
+    .bar-chart {
+      margin: 10px 0 6px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 6px 0 10px;
+      font-size: 0.74rem;
+      color: var(--text-2);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 400;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .bar-group {
+      margin-bottom: 11px;
+      font-size: 0.78rem;
+    }
+
+    .bar-group:last-child { margin-bottom: 0; }
+
+    .bar-group-title {
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 9px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      transition: width 0.7s var(--ease);
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-2);
+      min-width: 56px;
+      text-align: right;
+    }
+
+    /* Citation Card */
+    .citation-card {
+      margin-top: 10px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-solid);
+      font-size: 0.79rem;
+      animation: cardIn 0.34s var(--ease) both;
+    }
+
+    .citation-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .citation-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .citation-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 5px 12px;
+      margin: 9px 0 0;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .citation-grid dt {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.74rem;
+    }
+
+    .citation-grid dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* Verify Box */
+    .verify-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .verify-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verify-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .verify-result {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      font-weight: 400;
+      line-height: 1.4;
+      animation: popIn 0.28s var(--ease) both;
+    }
+
+    .verify-result.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(5, 150, 105, 0.28);
+    }
+
+    .verify-result.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+      border: 1px solid rgba(220, 38, 38, 0.26);
+    }
+
+    /* Empty & Skeleton States */
+    .empty {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 44px 16px;
+      margin: 0;
+    }
+
+    .skeleton-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: var(--surface-solid);
+    }
+
+    .skeleton {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+      margin-bottom: 8px;
+    }
+
+    .skeleton.w-70 { width: 70%; height: 14px; }
+    .skeleton.w-90 { width: 90%; }
+    .skeleton.w-45 { width: 45%; margin-bottom: 0; }
+
+    footer {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+      font-weight: 400;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Intro Splash Animation */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(640px 420px at 50% 42%, rgba(220, 38, 38, 0.34), transparent 70%),
+        linear-gradient(160deg, #1b0608 0%, #0d0405 55%, #160507 100%);
+      color: #fef2f2;
+      cursor: pointer;
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), visibility 0.55s ease;
+    }
+
+    #intro-overlay.hide {
+      opacity: 0;
+      transform: scale(1.045);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .intro-logo-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+    }
+
+    .intro-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 30px;
+      border: 2px solid rgba(248, 113, 113, 0.55);
+      animation: introPulse 1.35s var(--ease) infinite;
+    }
+
+    .intro-ring.r2 {
+      inset: -22px;
+      border-radius: 38px;
+      border-color: rgba(239, 68, 68, 0.28);
+      animation-delay: 0.25s;
+    }
+
+    .intro-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 52%, #7f1d1d 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 22px 48px -12px rgba(239, 68, 68, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+      animation: introLogoIn 0.7s var(--ease) both;
+    }
+
+    .intro-logo svg {
+      animation: introSpin 1.1s var(--ease) both;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2.8vw, 1.65rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.45;
+      background: linear-gradient(90deg, #fff5f5 0%, #fecaca 50%, #f87171 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: introTextUp 0.65s 0.18s var(--ease) both;
+    }
+
+    .intro-sub {
+      margin: 8px 0 18px;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(254, 202, 202, 0.78);
+      font-weight: 400;
+      animation: introTextUp 0.65s 0.30s var(--ease) both;
+    }
+
+    .intro-bar {
+      width: 190px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      animation: introTextUp 0.55s 0.36s var(--ease) both;
+    }
+
+    .intro-bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f87171 0%, #ef4444 60%, #ffffff 100%);
+      animation: introProgress 1.25s 0.18s var(--ease) forwards;
+    }
+
+    .intro-skip {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: rgba(254, 202, 202, 0.55);
+      animation: introTextUp 0.6s 0.45s var(--ease) both;
+    }
+
+    .container {
+      animation: appReveal 0.75s 0.15s var(--ease) both;
+    }
+
+    @keyframes introPulse {
+      0% { transform: scale(0.88); opacity: 0.85; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+
+    @keyframes introLogoIn {
+      from { opacity: 0; transform: scale(0.55) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes introSpin {
+      from { transform: rotate(-55deg) scale(0.82); opacity: 0.2; }
+      to { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes introTextUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes introProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    @keyframes appReveal {
+      from { opacity: 0.4; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="intro-overlay" role="presentation" aria-label="Intro animation (click to skip)">
+    <div class="intro-inner">
+      <div class="intro-logo-wrap">
+        <div class="intro-ring"></div>
+        <div class="intro-ring r2"></div>
+        <div class="intro-logo">
+          <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="14.5" cy="14.5" r="7.5"/>
+            <circle cx="14.5" cy="14.5" r="2.6" fill="currentColor" stroke="none"/>
+            <path d="M20 20l6.5 6.5M14.5 3.5v3M14.5 22.5v3M3.5 14.5h3M22.5 14.5h3"/>
+          </svg>
+        </div>
+      </div>
+      <h2 class="intro-title">Agent Search Engine</h2>
+      <p class="intro-sub">find &middot; inspect &middot; open &middot; verify</p>
+      <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+      <span class="intro-skip">Click anywhere to skip</span>
+    </div>
+  </div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="14.5" cy="14.5" r="7.5"/>
+            <circle cx="14.5" cy="14.5" r="2.6" fill="currentColor" stroke="none"/>
+            <path d="M20 20l6.5 6.5M14.5 3.5v3M14.5 22.5v3M3.5 14.5h3M22.5 14.5h3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-row">
+            <h1>Agent Search Engine</h1>
+            <span class="event-pill">Hack the Flame 2.0</span>
+          </div>
+          <p class="subtitle">Zero-bloat retrieval with structured slices &amp; cryptographic quote verification</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="stats-bar" id="stats-bar" hidden>
+          <span class="stat-item tabular">Raw <span class="val" id="stat-raw">0</span></span>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <span class="stat-item tabular">Used <span class="val" id="stat-used">0</span></span>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <span class="stat-saved-pill tabular" id="stat-saved">0% saved</span>
+        </div>
+        <button type="button" class="theme-toggle" id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="pipeline" aria-label="Search pipeline">
+      <div class="pipe-step" id="pipe-find"><span class="pipe-num">1</span>find()</div>
+      <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+      <div class="pipe-step" id="pipe-inspect"><span class="pipe-num">2</span>inspect()</div>
+      <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+      <div class="pipe-step" id="pipe-open"><span class="pipe-num">3</span>open()</div>
+      <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+      <div class="pipe-step" id="pipe-verify"><span class="pipe-num">4</span>verify()</div>
+    </nav>
+
+    <section class="search-card">
+      <div class="search-toolbar">
+        <div class="mode-switch" role="tablist" aria-label="Search source mode">
+          <button type="button" class="mode-btn active" id="mode-live" role="tab" aria-selected="true">
+            <span class="mode-dot" aria-hidden="true"></span>Live Web
+          </button>
+          <button type="button" class="mode-btn" id="mode-demo" role="tab" aria-selected="false">Demo Corpus</button>
+        </div>
+        <form class="ingest-form" id="ingest-form">
+          <input type="url" id="ingest-url" placeholder="Paste any real URL (https://...) to inspect" aria-label="Real website URL" />
+          <button type="submit" class="btn-fetch" id="ingest-btn">Fetch URL</button>
+        </form>
+      </div>
+      <form class="search-form" id="search-form">
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input type="text" id="query-input" placeholder="Search real websites for docs, tables, or facts..." value="HTTP status codes" required />
+          <span class="kbd-hint" aria-hidden="true">/</span>
+        </div>
+        <select id="role-select" aria-label="Role" title="Audience hint: boosts pages matching this role (does not hide other pages)">
+          <option value="engineering" selected>Role: engineering</option>
+          <option value="research">Role: research</option>
+          <option value="security">Role: security</option>
+          <option value="sales">Role: sales</option>
+          <option value="general">Role: general</option>
+        </select>
+        <select id="freshness-select" aria-label="Freshness" title="Freshness hint: boosts newer pages and pushes older pages down (does not hide them)">
+          <option value="any" selected>Fresh: any</option>
+          <option value="30d">Fresh: 30d</option>
+          <option value="7d">Fresh: 7d</option>
+          <option value="90d">Fresh: 90d</option>
+          <option value="1y">Fresh: 1y</option>
+        </select>
+        <button type="submit" class="btn-primary btn-search">Search</button>
+      </form>
+      <div class="examples" id="examples-bar"></div>
+    </section>
+
+    <main class="grid">
+      <section class="panel" aria-label="Step 1: Find">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-badge">1</span>find()</h2>
+          <span class="meta-note" id="find-meta">Ranked links</span>
+        </div>
+        <div class="panel-body" id="find-results">
+          <p class="empty">Run a search to see ranked links with dates, trust scores, and reasons.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Step 2: Inspect">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-badge">2</span>inspect()</h2>
+          <span class="meta-note" id="inspect-meta">Outline &amp; warnings</span>
+        </div>
+        <div class="panel-body" id="inspect-results">
+          <p class="empty">Select a result to inspect its outline and warnings without downloading the whole page.</p>
+        </div>
+      </section>
+
+      <section class="panel panel-open" aria-label="Step 3: Open">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-badge">3</span>open()</h2>
+          <span class="meta-note" id="open-meta">Exact slice &amp; hash</span>
+        </div>
+        <div class="panel-body" id="open-results">
+          <p class="empty">Open a slice to view only that section, table, or chart with its verified citation hash.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-verify" aria-label="Step 4: Verify">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="step-badge">4</span>verify()</h2>
+          <span class="meta-note" id="verify-meta">Citation check</span>
+        </div>
+        <div class="panel-body" id="verify-results">
+          <p class="empty">Open a slice to verify exact quotes and catch hallucinated citations.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>API schema at <a href="/api">/api</a></span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Health at <a href="/health">/health</a></span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Press / to search</span>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      mode: "live",
+      query: "",
+      selectedUrl: null,
+      selectedSliceId: null,
+      inspectData: null,
+      openData: null,
+      openMs: 0,
+      viewMode: "rendered",
+      runId: 0,
+      verified: false,
+      verifyHistory: [],
+    };
+
+    const LIVE_CHIPS = [
+      { label: "Wikipedia: HTTP status codes", url: "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes", q: "status code 404 429" },
+      { label: "Python JSON docs", url: "https://docs.python.org/3/library/json.html", q: "dumps loads encoder" },
+      { label: "SQLite JSON functions", url: "https://www.sqlite.org/json1.html", q: "json_extract jsonb" },
+      { label: "Search: SQLite WAL mode", q: "SQLite WAL mode", r: "engineering", f: "any" },
+      { label: "Search: Python asyncio", q: "Python asyncio", r: "engineering", f: "any" },
+    ];
+
+    const DEMO_CHIPS = [
+      { label: "Pricing table", q: "VectorPulse Pro monthly price", r: "sales", f: "30d" },
+      { label: "Latency chart", q: "median retrieval latency chart p50", r: "research", f: "30d" },
+      { label: "Migration table", q: "AsyncClient timeout_ms replacement v2", r: "engineering", f: "90d" },
+      { label: "Security advisory", q: "scraper-core patched release version", r: "security", f: "30d" },
+      { label: "Login shell warning", q: "Sign in", r: "general", f: "any" },
+    ];
+
+    const form = document.getElementById("search-form");
+    const ingestForm = document.getElementById("ingest-form");
+    const ingestUrlInput = document.getElementById("ingest-url");
+    const ingestBtn = document.getElementById("ingest-btn");
+    const modeLiveBtn = document.getElementById("mode-live");
+    const modeDemoBtn = document.getElementById("mode-demo");
+    const examplesBar = document.getElementById("examples-bar");
+    const queryInput = document.getElementById("query-input");
+    const roleSelect = document.getElementById("role-select");
+    const freshnessSelect = document.getElementById("freshness-select");
+
+    const findResults = document.getElementById("find-results");
+    const inspectResults = document.getElementById("inspect-results");
+    const openResults = document.getElementById("open-results");
+    const verifyResults = document.getElementById("verify-results");
+
+    const findMeta = document.getElementById("find-meta");
+    const inspectMeta = document.getElementById("inspect-meta");
+    const openMeta = document.getElementById("open-meta");
+    const verifyMeta = document.getElementById("verify-meta");
+    const panelVerify = document.getElementById("panel-verify");
+
+    const statsBar = document.getElementById("stats-bar");
+    const statRaw = document.getElementById("stat-raw");
+    const statUsed = document.getElementById("stat-used");
+    const statSaved = document.getElementById("stat-saved");
+
+    const pipeFind = document.getElementById("pipe-find");
+    const pipeInspect = document.getElementById("pipe-inspect");
+    const pipeOpen = document.getElementById("pipe-open");
+    const pipeVerify = document.getElementById("pipe-verify");
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const sunIcon = document.getElementById("theme-icon-sun");
+    const moonIcon = document.getElementById("theme-icon-moon");
+
+    // --- Theme handling ---
+    function currentTheme() {
+      const explicit = document.documentElement.getAttribute("data-theme");
+      if (explicit) return explicit;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function syncThemeIcon() {
+      const dark = currentTheme() === "dark";
+      sunIcon.style.display = dark ? "none" : "block";
+      moonIcon.style.display = dark ? "block" : "none";
+    }
+
+    const savedTheme = localStorage.getItem("ase-theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+    syncThemeIcon();
+
+    themeToggle.addEventListener("click", () => {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("ase-theme", next);
+      syncThemeIcon();
+    });
+
+    // Keyboard shortcut: "/" focuses search input
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        queryInput.focus();
+        queryInput.select();
+      }
+    });
+
+    // --- DOM Helpers ---
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function makeSkeletons(count) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const card = el("div", "skeleton-card");
+        card.appendChild(el("div", "skeleton w-70"));
+        card.appendChild(el("div", "skeleton w-90"));
+        card.appendChild(el("div", "skeleton w-45"));
+        frag.appendChild(card);
+      }
+      return frag;
+    }
+
+    function setPipeline(stage) {
+      const order = { idle: 0, find: 1, inspect: 2, open: 3, verify: 4 };
+      const cur = order[stage] || 0;
+      const steps = [
+        [pipeFind, 1],
+        [pipeInspect, 2],
+        [pipeOpen, 3],
+        [pipeVerify, 4],
+      ];
+      steps.forEach(([node, idx]) => {
+        node.classList.remove("active", "done");
+        if (idx < cur) node.classList.add("done");
+        else if (idx === cur) node.classList.add("active");
+        if (stage === "verify" && idx === 4 && state.verified) {
+          node.classList.remove("active");
+          node.classList.add("done");
+        }
+      });
+    }
+
+    async function copyWithFeedback(btn, text, origLabel) {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.classList.add("copied");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = origLabel;
+        }, 1400);
+      } catch {
+        btn.textContent = "Copy failed";
+        setTimeout(() => { btn.textContent = origLabel; }, 1400);
+      }
+    }
+
+    async function postJson(path, payload) {
+      const t0 = performance.now();
+      const resp = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      return { data, ms: performance.now() - t0 };
+    }
+
+    function updateSavingsBar() {
+      if (!state.inspectData || !state.openData) {
+        statsBar.hidden = true;
+        return;
+      }
+      const raw = state.openData.raw_page_tokens_est || 1;
+      const used = state.inspectData.outline_tokens_est + state.openData.tokens_est;
+      const saved = Math.max(0, (1 - used / raw) * 100);
+      statRaw.textContent = `${raw} tok`;
+      statUsed.textContent = `${used} tok`;
+      statSaved.textContent = `${saved.toFixed(1)}% saved`;
+      statsBar.hidden = false;
+    }
+
+    function trustClass(score) {
+      if (score >= 75) return "ok";
+      if (score >= 45) return "warn";
+      return "bad";
+    }
+
+    function kindClass(kind) {
+      if (kind === "table" || kind === "chart") return "accent";
+      return "";
+    }
+
+    // --- Renderers ---
+    function renderFind(data, ms) {
+      const modeLabel = data.mode === "live"
+        ? `live · ${(data.providers || []).join(" + ") || "direct"}`
+        : "demo";
+      findMeta.textContent = `${data.results.length} result${data.results.length === 1 ? "" : "s"} · ${modeLabel} · ${ms.toFixed(0)}ms`;
+      findResults.innerHTML = "";
+
+      if (data.answer) {
+        const ans = el("div", "item-card savings-card animated");
+        ans.appendChild(el("div", "badge ok", "Live Answer · Tavily"));
+        const p = el("div", "item-title", data.answer);
+        p.style.marginTop = "6px";
+        p.style.fontWeight = "400";
+        ans.appendChild(p);
+        findResults.appendChild(ans);
+      }
+
+      (data.warnings || []).forEach((w) => {
+        const box = el("div", "warning-box info");
+        const body = el("div");
+        body.appendChild(el("span", "warning-code", "live_search"));
+        body.appendChild(el("span", "", w));
+        box.appendChild(body);
+        findResults.appendChild(box);
+      });
+
+      if ((data.fetch_errors || []).length) {
+        const box = el("div", "warning-box");
+        const body = el("div");
+        body.appendChild(el("span", "warning-code", "skipped_urls"));
+        body.appendChild(el("span", "", `${data.fetch_errors.length} site(s) could not be fetched (blocked or timed out).`));
+        box.appendChild(body);
+        findResults.appendChild(box);
+      }
+
+      if (!data.results.length) {
+        findResults.appendChild(el("p", "empty", "No matching documents found. Try a broader query or paste a direct URL above."));
+        return;
+      }
+
+      data.results.forEach((item, idx) => {
+        const card = el("div", "item-card animated clickable" + (item.url === state.selectedUrl ? " selected" : ""));
+        card.style.animationDelay = `${idx * 45}ms`;
+        card.setAttribute("data-url", item.url);
+
+        const badges = el("div", "badges");
+        badges.appendChild(el("span", "badge rank", `#${idx + 1}`));
+        badges.appendChild(el("span", `badge ${trustClass(item.trust_score)}`, `Trust ${item.trust_score}`));
+        if (item.date) badges.appendChild(el("span", "badge", item.date));
+        badges.appendChild(el("span", "badge", item.source_type));
+        card.appendChild(badges);
+
+        card.appendChild(el("div", "item-title", item.title));
+        card.appendChild(el("div", "item-url", item.url));
+        card.appendChild(el("div", "item-reason", item.reason));
+
+        const footer = el("div", "card-footer");
+        const btn = el("button", "btn-secondary", item.url === state.selectedUrl ? "Inspecting" : "Inspect outline");
+        btn.type = "button";
+        footer.appendChild(btn);
+        card.appendChild(footer);
+
+        card.addEventListener("click", () => runInspect(item.url));
+        findResults.appendChild(card);
+      });
+    }
+
+    function renderInspect(data, ms) {
+      inspectMeta.textContent = `${data.outline.length} slices · ${ms.toFixed(1)}ms`;
+      inspectResults.innerHTML = "";
+
+      const summary = el("div", "item-card savings-card animated");
+      const top = el("div", "savings-top");
+      top.appendChild(el("div", "item-title", "Outline token savings"));
+      top.appendChild(el("div", "savings-pct", `${data.savings_pct}%`));
+      summary.appendChild(top);
+      summary.appendChild(el("div", "meta-note", `${data.outline_tokens_est} outline tokens vs ${data.raw_page_tokens_est} raw HTML tokens`));
+      const meter = el("div", "meter");
+      const fill = el("div", "meter-fill");
+      meter.appendChild(fill);
+      summary.appendChild(meter);
+      inspectResults.appendChild(summary);
+      requestAnimationFrame(() => {
+        fill.style.width = `${Math.min(100, Math.max(3, data.savings_pct))}%`;
+      });
+
+      (data.warnings || []).forEach((w) => {
+        let cls = "warning-box";
+        if (w.code === "hidden_text_stripped" || w.code === "login_shell" || w.code === "low_trust") cls += " bad";
+        else if (w.code === "structured_slices_available") cls += " info";
+        const box = el("div", cls);
+        const body = el("div");
+        body.appendChild(el("span", "warning-code", w.code));
+        body.appendChild(el("span", "", w.message));
+        box.appendChild(body);
+        inspectResults.appendChild(box);
+      });
+
+      data.outline.forEach((s, idx) => {
+        const card = el("div", "item-card animated clickable" + (s.slice_id === state.selectedSliceId ? " selected" : ""));
+        card.style.animationDelay = `${(idx + 1) * 40}ms`;
+        card.setAttribute("data-slice", s.slice_id);
+
+        const badges = el("div", "badges");
+        badges.appendChild(el("span", `badge ${kindClass(s.kind)}`, `${s.kind} · ${s.slice_id}`));
+        badges.appendChild(el("span", "badge", `${s.tokens_est} tok`));
+        if (s.relevance > 0) badges.appendChild(el("span", "badge ok", `rel ${s.relevance}`));
+        card.appendChild(badges);
+
+        card.appendChild(el("div", "item-title", s.heading));
+        card.appendChild(el("div", "item-reason", s.preview));
+
+        const footer = el("div", "card-footer");
+        const btn = el("button", "btn-secondary", s.slice_id === state.selectedSliceId ? "Opened" : `Open ${s.slice_id}`);
+        btn.type = "button";
+        footer.appendChild(btn);
+        card.appendChild(footer);
+
+        card.addEventListener("click", () => runOpen(data.url, s.slice_id));
+        inspectResults.appendChild(card);
+      });
+    }
+
+    function renderStructuredContent(data) {
+      const container = el("div");
+      if (data.kind === "table" && data.structured) {
+        const wrap = el("div", "data-table-wrap");
+        const table = el("table");
+        const headers = data.structured.headers || [];
+        if (headers.length) {
+          const thead = el("thead");
+          const tr = el("tr");
+          headers.forEach((h) => tr.appendChild(el("th", "", h)));
+          thead.appendChild(tr);
+          table.appendChild(thead);
+        }
+        const tbody = el("tbody");
+        (data.structured.rows || []).forEach((row) => {
+          const tr = el("tr");
+          row.forEach((cell) => tr.appendChild(el("td", "tabular", cell)));
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        container.appendChild(wrap);
+        return container;
+      }
+
+      if (data.kind === "chart" && data.structured) {
+        const chart = data.structured;
+        const series = chart.series || [];
+        const labels = chart.labels || [];
+        const unit = chart.unit || "";
+        const colors = ["#dc2626", "#7f1d1d", "#059669", "#d97706"];
+
+        if (labels.length && series.length) {
+          const maxVal = Math.max(...series.flatMap((s) => s.values || [0]), 1);
+          const wrap = el("div", "bar-chart");
+          wrap.appendChild(el("div", "meta-note", `${chart.title || "Chart"} (${chart.y_label} vs ${chart.x_label})`));
+
+          const legend = el("div", "chart-legend");
+          series.forEach((s, si) => {
+            const li = el("span", "legend-item");
+            const dot = el("span", "legend-dot");
+            dot.style.background = colors[si % colors.length];
+            li.appendChild(dot);
+            li.appendChild(document.createTextNode(s.name));
+            legend.appendChild(li);
+          });
+          wrap.appendChild(legend);
+
+          const fills = [];
+          labels.forEach((label, idx) => {
+            const group = el("div", "bar-group");
+            group.appendChild(el("div", "bar-group-title", label));
+            series.forEach((s, si) => {
+              const val = (s.values || [])[idx] ?? 0;
+              const row = el("div", "bar-row");
+              const track = el("div", "bar-track");
+              const fill = el("div", "bar-fill");
+              fill.style.background = colors[si % colors.length];
+              track.appendChild(fill);
+              row.appendChild(track);
+              row.appendChild(el("span", "bar-val tabular", `${val}${unit}`));
+              group.appendChild(row);
+              fills.push([fill, Math.max(3, (val / maxVal) * 100)]);
+            });
+            wrap.appendChild(group);
+          });
+
+          container.appendChild(wrap);
+          requestAnimationFrame(() => {
+            fills.forEach(([node, pct]) => { node.style.width = `${pct}%`; });
+          });
+        }
+        return container;
+      }
+
+      container.appendChild(el("pre", "", data.content));
+      return container;
+    }
+
+    function renderOpen(data, ms) {
+      openMeta.textContent = `${data.slice_id} · ${data.tokens_est} tok · ${ms.toFixed(1)}ms`;
+      openResults.innerHTML = "";
+
+      const headerCard = el("div", "item-card animated");
+      const badges = el("div", "badges");
+      badges.appendChild(el("span", `badge ${kindClass(data.kind)}`, `${data.kind} · ${data.slice_id}`));
+      badges.appendChild(el("span", "badge ok", `Saves ${data.savings_pct}% vs raw page`));
+      headerCard.appendChild(badges);
+      headerCard.appendChild(el("div", "item-title", data.heading));
+
+      const tabs = el("div", "tabs");
+      const renderedBtn = el("button", state.viewMode === "rendered" ? "active" : "", "Rendered");
+      const rawBtn = el("button", state.viewMode === "raw" ? "active" : "", "Markdown");
+      renderedBtn.type = "button";
+      rawBtn.type = "button";
+      renderedBtn.addEventListener("click", () => { state.viewMode = "rendered"; renderOpen(data, ms); });
+      rawBtn.addEventListener("click", () => { state.viewMode = "raw"; renderOpen(data, ms); });
+      tabs.appendChild(renderedBtn);
+      tabs.appendChild(rawBtn);
+      headerCard.appendChild(tabs);
+
+      if (state.viewMode === "rendered") {
+        headerCard.appendChild(renderStructuredContent(data));
+      } else {
+        headerCard.appendChild(el("pre", "", data.content));
+      }
+      openResults.appendChild(headerCard);
+
+      const cite = data.citation;
+      const citeCard = el("div", "citation-card");
+      const citeHead = el("div", "citation-head");
+      citeHead.appendChild(el("span", "citation-title", "Verified Citation Metadata"));
+      const copyBtn = el("button", "btn-ghost", "Copy SHA-256");
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", () => copyWithFeedback(copyBtn, cite.content_sha256, "Copy SHA-256"));
+      citeHead.appendChild(copyBtn);
+      citeCard.appendChild(citeHead);
+
+      const dl = el("dl", "citation-grid");
+      [
+        ["slice_id", cite.slice_id],
+        ["page_date", cite.page_date || "unknown"],
+        ["trust_score", `${cite.trust_score}/100`],
+        ["sha256", cite.content_sha256],
+        ["char_range", `[${cite.char_range[0]}, ${cite.char_range[1]}]`],
+      ].forEach(([k, v]) => {
+        dl.appendChild(el("dt", "", k));
+        dl.appendChild(el("dd", "", v));
+      });
+      citeCard.appendChild(dl);
+
+      openResults.appendChild(citeCard);
+
+      const tableRow = data.content
+        .split("\n")
+        .find((l) => l.startsWith("|") && !l.includes("---") && !l.includes("Plan |") && !l.includes("Engine Mode") && !l.includes("Strategy |") && !l.includes("v1 API |") && !l.includes("Package |"));
+      let sampleQuote = tableRow ? tableRow.replace(/^\|\s*|\s*\|$/g, "") : "";
+      if (!sampleQuote) {
+        const cleaned = data.content.replace(/```[\s\S]*?```/g, (m) => m.replace(/```/g, "").trim()).trim();
+        const words = cleaned.split(/\s+/).slice(0, 10).join(" ");
+        sampleQuote = words || data.content.slice(0, 60);
+      }
+      renderVerifyPanel(data, sampleQuote);
+      updateSavingsBar();
+    }
+
+    function renderVerifyPanel(data, sampleQuote) {
+      verifyMeta.textContent = `slice ${data.slice_id}`;
+      verifyResults.innerHTML = "";
+
+      const card = el("div", "item-card animated");
+      const head = el("div", "citation-head");
+      head.appendChild(el("span", "citation-title", `Check quote in ${data.slice_id}`));
+      head.appendChild(el("span", "badge", data.kind));
+      card.appendChild(head);
+
+      const qInput = el("textarea", "verify-textarea");
+      qInput.value = sampleQuote;
+      qInput.placeholder = "Paste any quote or claim to verify against this exact slice...";
+      qInput.setAttribute("aria-label", "Quote to verify");
+      card.appendChild(qInput);
+
+      const actions = el("div", "verify-actions");
+      const vBtn = el("button", "btn-primary compact", "Verify quote");
+      vBtn.type = "button";
+      const realBtn = el("button", "btn-ghost", "Real quote");
+      realBtn.type = "button";
+      const fakeBtn = el("button", "btn-ghost", "Test fake quote");
+      fakeBtn.type = "button";
+      actions.appendChild(vBtn);
+      actions.appendChild(realBtn);
+      actions.appendChild(fakeBtn);
+      card.appendChild(actions);
+
+      const resultSlot = el("div");
+      const historySlot = el("div");
+
+      function renderHistory() {
+        historySlot.innerHTML = "";
+        if (!state.verifyHistory.length) return;
+        const wrap = el("div", "history-list");
+        wrap.appendChild(el("div", "meta-note", `Recent checks (${state.verifyHistory.length})`));
+        state.verifyHistory.slice(0, 5).forEach((h) => {
+          const item = el("div", "history-item");
+          item.appendChild(el("span", `badge ${h.verified ? "ok" : "bad"}`, h.verified ? "PASS" : "FAIL"));
+          item.appendChild(el("span", "history-quote", h.quote));
+          item.appendChild(el("span", "meta-note tabular", `${h.ms.toFixed(1)}ms`));
+          item.addEventListener("click", () => {
+            qInput.value = h.quote;
+            doVerify();
+          });
+          wrap.appendChild(item);
+        });
+        historySlot.appendChild(wrap);
+      }
+
+      async function doVerify() {
+        const quote = qInput.value;
+        resultSlot.innerHTML = "";
+        vBtn.disabled = true;
+        vBtn.textContent = "Checking…";
+        try {
+          const { data: res, ms: vMs } = await postJson("/verify", {
+            url: data.url,
+            slice_id: data.slice_id,
+            quote,
+          });
+          state.verified = Boolean(res.verified);
+          setPipeline("verify");
+          verifyMeta.textContent = `${res.verified ? "VERIFIED" : "REJECTED"} · ${vMs.toFixed(1)}ms`;
+
+          const box = el("div", `verify-result ${res.verified ? "ok" : "bad"}`);
+          box.textContent = `${res.verified ? "VERIFIED" : "REJECTED"}: ${res.reason}`;
+          resultSlot.appendChild(box);
+
+          if (res.verified && res.match_context) {
+            const ctx = el("div", "verify-context");
+            ctx.appendChild(document.createTextNode(res.match_context.before));
+            ctx.appendChild(el("mark", "", res.match_context.match));
+            ctx.appendChild(document.createTextNode(res.match_context.after));
+            resultSlot.appendChild(ctx);
+          }
+
+          const meta = el("dl", "citation-grid");
+          [
+            ["exact_case", String(Boolean(res.exact_case_match))],
+            ["offset", res.match_offset ? `[${res.match_offset[0]}, ${res.match_offset[1]}]` : "—"],
+            ["slice_hash", res.content_sha256 || data.citation.content_sha256],
+            ["quote_hash", res.quote_sha256 || "—"],
+          ].forEach(([k, v]) => {
+            meta.appendChild(el("dt", "", k));
+            meta.appendChild(el("dd", "", v));
+          });
+          resultSlot.appendChild(meta);
+
+          if (res.quote_sha256) {
+            const copyRow = el("div", "verify-actions");
+            const cBtn = el("button", "btn-ghost", "Copy quote SHA-256");
+            cBtn.type = "button";
+            cBtn.addEventListener("click", () => copyWithFeedback(cBtn, res.quote_sha256, "Copy quote SHA-256"));
+            copyRow.appendChild(cBtn);
+            resultSlot.appendChild(copyRow);
+          }
+
+          state.verifyHistory.unshift({
+            quote: quote.trim() || "(empty)",
+            verified: Boolean(res.verified),
+            ms: vMs,
+          });
+          if (state.verifyHistory.length > 5) state.verifyHistory.pop();
+          renderHistory();
+        } catch (err) {
+          state.verified = false;
+          verifyMeta.textContent = "ERROR";
+          resultSlot.appendChild(el("div", "verify-result bad", err.message));
+        } finally {
+          vBtn.disabled = false;
+          vBtn.textContent = "Verify quote";
+        }
+      }
+
+      vBtn.addEventListener("click", doVerify);
+      qInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          doVerify();
+        }
+      });
+      realBtn.addEventListener("click", () => {
+        qInput.value = sampleQuote;
+        doVerify();
+      });
+      fakeBtn.addEventListener("click", () => {
+        qInput.value = sampleQuote.replace(/\d+/, "99999") + (/\d+/.test(sampleQuote) ? "" : " (fabricated claim)");
+        doVerify();
+      });
+
+      card.appendChild(resultSlot);
+      verifyResults.appendChild(card);
+      verifyResults.appendChild(historySlot);
+      renderHistory();
+    }
+
+    function renderExamples() {
+      examplesBar.innerHTML = "";
+      examplesBar.appendChild(el("span", "examples-label", state.mode === "live" ? "Try live:" : "Try demo:"));
+      const list = state.mode === "live" ? LIVE_CHIPS : DEMO_CHIPS;
+      list.forEach((item) => {
+        const chip = el("button", "chip", item.label);
+        chip.type = "button";
+        chip.addEventListener("click", () => {
+          if (item.url) {
+            ingestUrlInput.value = item.url;
+            queryInput.value = item.q || "";
+            runIngest(item.url, item.q || "").catch(showFindError);
+          } else {
+            queryInput.value = item.q;
+            roleSelect.value = item.r;
+            freshnessSelect.value = item.f;
+            runFind().catch(showFindError);
+          }
+        });
+        examplesBar.appendChild(chip);
+      });
+    }
+
+    function setMode(nextMode) {
+      state.mode = nextMode;
+      modeLiveBtn.classList.toggle("active", nextMode === "live");
+      modeLiveBtn.setAttribute("aria-selected", String(nextMode === "live"));
+      modeDemoBtn.classList.toggle("active", nextMode === "demo");
+      modeDemoBtn.setAttribute("aria-selected", String(nextMode === "demo"));
+      queryInput.placeholder = nextMode === "live"
+        ? "Search real websites for docs, tables, or facts..."
+        : "Search demo corpus for a fact, table, chart, or version...";
+      renderExamples();
+      if (nextMode === "demo") {
+        queryInput.value = "VectorPulse Pro monthly price";
+        roleSelect.value = "sales";
+        freshnessSelect.value = "30d";
+        runFind().catch(showFindError);
+      } else {
+        findMeta.textContent = "Live web ready";
+        findResults.innerHTML = '<p class="empty">Search real websites above, paste any https:// URL into Fetch URL, or click a live example chip below.</p>';
+        inspectResults.innerHTML = '<p class="empty">Real page outline, token savings, and safety warnings will appear here.</p>';
+        openResults.innerHTML = '<p class="empty">Only the exact section, table, or code slice you open will appear here with its SHA-256 citation hash.</p>';
+        verifyMeta.textContent = "Citation check";
+        verifyResults.innerHTML = '<p class="empty">Open a slice to verify exact quotes and catch hallucinated citations.</p>';
+        statsBar.hidden = true;
+        setPipeline("idle");
+      }
+    }
+
+    // --- Pipeline Runners ---
+    async function runIngest(url, filterQuery = "") {
+      const myRun = ++state.runId;
+      state.query = filterQuery.trim();
+      state.selectedUrl = null;
+      state.selectedSliceId = null;
+      state.inspectData = null;
+      state.openData = null;
+      state.verified = false;
+      updateSavingsBar();
+      setPipeline("find");
+
+      ingestBtn.disabled = true;
+      ingestBtn.textContent = "Fetching…";
+      findMeta.textContent = "Fetching live URL…";
+      findResults.innerHTML = "";
+      findResults.appendChild(makeSkeletons(1));
+      inspectResults.innerHTML = '<p class="empty">Parsing HTML into structured slices…</p>';
+      openResults.innerHTML = '<p class="empty">Waiting for slice selection…</p>';
+
+      try {
+        const { data, ms } = await postJson("/ingest", { url });
+        if (myRun !== state.runId) return;
+        const syntheticFind = {
+          mode: "live",
+          providers: ["direct_fetch"],
+          warnings: [],
+          fetch_errors: [],
+          results: [{
+            url: data.url,
+            title: data.title,
+            date: data.date,
+            trust_score: data.trust_score,
+            source_type: data.source_type,
+            reason: `fetched live (HTTP ${data.status}); ${data.slices_count} slice(s); ${data.raw_page_tokens_est} raw tokens${data.hidden_text_count ? `; ${data.hidden_text_count} hidden block(s) stripped` : ""}`,
+          }],
+        };
+        renderFind(syntheticFind, ms);
+        await runInspect(data.url, myRun);
+      } finally {
+        ingestBtn.disabled = false;
+        ingestBtn.textContent = "Fetch URL";
+      }
+    }
+
+    async function runFind() {
+      const myRun = ++state.runId;
+      state.query = queryInput.value.trim();
+      state.selectedUrl = null;
+      state.selectedSliceId = null;
+      state.inspectData = null;
+      state.openData = null;
+      state.verified = false;
+      updateSavingsBar();
+      setPipeline("find");
+
+      findMeta.textContent = state.mode === "live" ? "Searching real web…" : "Searching…";
+      findResults.innerHTML = "";
+      findResults.appendChild(makeSkeletons(3));
+      inspectResults.innerHTML = '<p class="empty">Waiting for top result…</p>';
+      openResults.innerHTML = '<p class="empty">Waiting for slice selection…</p>';
+
+      const role = roleSelect.value;
+      const freshness = freshnessSelect.value === "any" ? null : freshnessSelect.value;
+      const { data, ms } = await postJson("/find", {
+        query: state.query,
+        role,
+        freshness,
+        mode: state.mode,
+      });
+      if (myRun !== state.runId) return;
+      renderFind(data, ms);
+      if (data.results.length) {
+        await runInspect(data.results[0].url, myRun);
+      }
+    }
+
+    async function runInspect(url, myRun = state.runId) {
+      state.selectedUrl = url;
+      state.selectedSliceId = null;
+      state.openData = null;
+      state.verified = false;
+      updateSavingsBar();
+      setPipeline("inspect");
+
+      document.querySelectorAll("#find-results .item-card").forEach((c) => {
+        const selected = c.getAttribute("data-url") === url;
+        c.classList.toggle("selected", selected);
+        const btn = c.querySelector("button");
+        if (btn) btn.textContent = selected ? "Inspecting" : "Inspect outline";
+      });
+
+      inspectResults.innerHTML = "";
+      inspectResults.appendChild(makeSkeletons(3));
+      const { data, ms } = await postJson("/inspect", { url, query: state.query });
+      if (myRun !== state.runId) return;
+      state.inspectData = data;
+      renderInspect(data, ms);
+      if (data.outline.length) {
+        await runOpen(url, data.outline[0].slice_id, myRun);
+      }
+    }
+
+    async function runOpen(url, sliceId, myRun = state.runId) {
+      state.selectedSliceId = sliceId;
+      state.verified = false;
+      setPipeline("open");
+
+      document.querySelectorAll("#inspect-results .item-card").forEach((c) => {
+        const sid = c.getAttribute("data-slice");
+        if (!sid) return;
+        const isThis = sid === sliceId;
+        c.classList.toggle("selected", isThis);
+        const btn = c.querySelector("button");
+        if (btn) btn.textContent = isThis ? "Opened" : `Open ${sid}`;
+      });
+
+      openResults.innerHTML = "";
+      openResults.appendChild(makeSkeletons(2));
+      const { data, ms } = await postJson("/open", { url, slice_id: sliceId });
+      if (myRun !== state.runId) return;
+      state.openData = data;
+      state.openMs = ms;
+      renderOpen(data, ms);
+    }
+
+    function showFindError(err) {
+      findResults.innerHTML = "";
+      const box = el("div", "warning-box bad");
+      box.textContent = err.message;
+      findResults.appendChild(box);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runFind().catch(showFindError);
+    });
+
+    ingestForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = ingestUrlInput.value.trim();
+      if (!u) return;
+      runIngest(u, queryInput.value.trim()).catch(showFindError);
+    });
+
+    modeLiveBtn.addEventListener("click", () => setMode("live"));
+    modeDemoBtn.addEventListener("click", () => setMode("demo"));
+    pipeVerify.addEventListener("click", () => panelVerify.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+
+    // Fluid instant re-ranking when Role or Fresh changes (demo mode or after results are loaded)
+    roleSelect.addEventListener("change", () => {
+      if (state.mode === "demo" || state.inspectData) runFind().catch(showFindError);
+    });
+    freshnessSelect.addEventListener("change", () => {
+      if (state.mode === "demo" || state.inspectData) runFind().catch(showFindError);
+    });
+
+    // Intro splash dismissal (auto after ~1.55s, instant on click/Esc, or immediate on reduced motion)
+    const introOverlay = document.getElementById("intro-overlay");
+    function dismissIntro() {
+      if (!introOverlay || introOverlay.classList.contains("hide")) return;
+      introOverlay.classList.add("hide");
+      setTimeout(() => introOverlay.remove(), 600);
+    }
+    if (introOverlay) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        introOverlay.remove();
+      } else {
+        introOverlay.addEventListener("click", dismissIntro);
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" || e.key === "Enter") dismissIntro();
+        }, { once: true });
+        setTimeout(dismissIntro, 1550);
+      }
+    }
+
+    renderExamples();
+    setMode("live");
+  </script>
+</body>
+</html>
