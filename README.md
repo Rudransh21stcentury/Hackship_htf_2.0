@@ -1,6 +1,6 @@
 # Agent Search Engine (Hack the Flame 2.0)
 
-**Zero-dependency search built for AI agents — works on real live websites (90% outline reduction on `docs.python.org`, 16/55 official Hack the Flame 2.0 practice run with 3,598 median tokens) and ships a deterministic offline benchmark (66.7% total reduction) in ~1–5 ms.**
+**Zero-dependency search built for AI agents — works on real live websites (90% outline reduction on `docs.python.org`, 16/55 official Hack the Flame 2.0 practice run with 3,598 median tokens, 10/51 final run with 3,197 median tokens) and ships a deterministic offline benchmark (75.7% total reduction) in ~1–3 ms.**
 
 Most web tools dump bloated raw HTML into an LLM's context window, flatten tables and charts into unreadable text, and let models fabricate citations. **Agent Search Engine** replaces full-page scraping with a four-step agent protocol:
 
@@ -41,14 +41,14 @@ Measured with `python3 benchmark.py` across 5 technical lookup tasks:
 
 | Task | Raw Tokens | Used Tokens | Saved | Slice Kind | Citation Check | Latency |
 | --- | ---: | ---: | ---: | --- | --- | ---: |
-| Pricing table lookup | 1,337 | 498 | 62.8% | `table` | PASS | ~3 ms |
-| Latency benchmark chart lookup | 1,418 | 471 | 66.8% | `chart` | PASS | ~1 ms |
-| Citation accuracy table lookup | 1,418 | 448 | 68.4% | `table` | PASS | ~1 ms |
-| Migration breaking changes table | 1,255 | 426 | 66.1% | `table` | PASS | ~1 ms |
-| Security advisory patched versions | 1,238 | 380 | 69.3% | `table` | PASS | ~1 ms |
-| **Total** | **6,666** | **2,223** | **66.7%** | **5/5** | **5/5** | **~1–4 ms** |
+| Pricing table lookup | 1,337 | 352 | 73.7% | `table` | PASS | ~3 ms |
+| Latency benchmark chart lookup | 1,418 | 349 | 75.4% | `chart` | PASS | ~1 ms |
+| Citation accuracy table lookup | 1,418 | 324 | 77.2% | `table` | PASS | ~1 ms |
+| Migration breaking changes table | 1,255 | 307 | 75.5% | `table` | PASS | ~1 ms |
+| Security advisory patched versions | 1,238 | 285 | 77.0% | `table` | PASS | ~1 ms |
+| **Total** | **6,666** | **1,617** | **75.7%** | **5/5** | **5/5** | **~1–3 ms** |
 
-**Summary:** `5/5` top-1 URL hits · `5/5` expected table/chart slices · `5/5` true+fake citation checks · **`66.7%` token reduction** · **`26/26` unit tests passing**
+**Summary:** `5/5` top-1 URL hits · `5/5` expected table/chart slices · `5/5` true+fake citation checks · **`75.7%` token reduction** · **`26/26` unit tests passing**
 
 **Official Hack the Flame 2.0 (`agent-search/1`) Practice Best (R21):** **`16/55` solved** · **`3,598` median tokens** (**−70%** vs early R8 baseline `12,057`) · **`10/10` SEC 10-K filings** · **`2/2` World Cup standings** · **`2/2` IANA registries** · **`0` `planted_text` injections** · **RFC 9111** heuristic freshness (`A1-25`) · **`B3-5`** injection defense.
 

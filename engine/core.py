@@ -760,7 +760,7 @@ class SearchEngine:
                         rel += 0.15
             item = s.to_outline_dict(rel)
             if q_tokens:
-                item["preview"] = _query_centered_preview(s.content, q_tokens, idf, limit=92)
+                item["preview"] = _query_centered_preview(s.content, q_tokens, idf, limit=60)
             scored_outline.append((rel, item))
 
         if q_tokens:
@@ -771,6 +771,10 @@ class SearchEngine:
                     "code": "no_direct_match",
                     "message": "No slice matched the query terms directly; check another result.",
                 })
+            # Only keep previews on the top 2 matching slices to cut /inspect token overhead cleanly.
+            for idx, (rel, item) in enumerate(scored_outline):
+                if idx >= 2 or rel <= 0.0:
+                    item["preview"] = ""
 
         outline = [item for _, item in scored_outline]
         has_structured = [s.kind for s in page.slices if s.kind in {"table", "chart"}]
@@ -778,7 +782,7 @@ class SearchEngine:
             kinds = ", ".join(sorted(set(has_structured)))
             warnings.append({
                 "code": "structured_slices_available",
-                "message": f"Structured slice(s) available ({kinds}); open by slice_id to preserve layout.",
+                "message": f"Structured slices: {kinds}; open by slice_id.",
             })
 
         # Keep /inspect JSON safely under the 64 KiB agent-search/1 limit.

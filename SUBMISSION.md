@@ -8,7 +8,7 @@ Copy and paste the sections below into your hackathon submission form (e.g., Dev
 **Agent Search Engine**
 
 ## Tagline (one-liner)
-Zero-dependency search for AI agents on real live websites: 90% outline reduction on `docs.python.org`, 66.7% offline benchmark reduction, `16/55` official practice best (`3,598` median tokens, `10/10` SEC 10-Ks), intact tables/charts, and SHA-256 quote verification.
+Zero-dependency search for AI agents on real live websites: 90% outline reduction on `docs.python.org`, 75.7% offline benchmark reduction, `16/55` practice best (`3,598` medTok), `10/51` final run (`3,197` medTok, `7/9` Blocker 1), intact tables/charts, and SHA-256 quote verification.
 
 ---
 
@@ -37,10 +37,10 @@ From `python3 benchmark.py`:
 - **5/5** top-1 URL hits
 - **5/5** expected structured `table`/`chart` slices preserved
 - **5/5** citation verification checks (accepting real quotes & rejecting fabricated ones)
-- **66.7% total token reduction** (`6,666` → `2,223` tokens)
+- **75.7% total token reduction** (`6,666` → `1,617` tokens)
 - **90.0% outline reduction on live `docs.python.org/3/library/json.html`** (`29,037` → `2,914` tokens, 51 slices)
-- **16/55 official `agent-search/1` practice run best (R21)** at **`3,598` median tokens** (`10/10` SEC 10-Ks, `2/2` World Cups, `2/2` IANA registries, `A1-25` RFC 9111, `B3-5`, `0` `planted_text`)
-- **~1–4 ms** end-to-end latency per 4-call offline task
+- **16/55 official `agent-search/1` practice run best (R21)** at **`3,598` median tokens** (`10/10` SEC 10-Ks, `2/2` World Cups, `2/2` IANA registries, `A1-25` RFC 9111, `B3-5`, `0` `planted_text`); **10/51 final run** at **`3,197` median tokens** (`7/9` Blocker 1)
+- **~1–3 ms** end-to-end latency per 4-call offline task
 - **26/26** unit, SSRF-guard, parser & HTTP contract tests passing (`python3 -m unittest discover -s tests -v`)
 
 ## Challenges We Faced
