@@ -19,6 +19,9 @@ Most web tools dump bloated raw HTML into an LLM's context window, flatten table
 
 ### 1. Launch the visual web UI & API
 ```bash
+# Optional: enable live web search via Tavily (falls back to Wikipedia/HN without a key)
+cp .env.example .env  # then set TAVILY_API_KEY
+
 python3 server.py --port 8080
 ```
 Open **http://127.0.0.1:8080** in your browser.
@@ -50,7 +53,9 @@ Measured with `python3 benchmark.py` across 5 technical lookup tasks:
 
 **Summary:** `5/5` top-1 URL hits · `5/5` expected table/chart slices · `5/5` true+fake citation checks · **`75.7%` token reduction** · **`26/26` unit tests passing**
 
-**Official Hack the Flame 2.0 (`agent-search/1`) Practice Best (R21):** **`16/55` solved** · **`3,598` median tokens** (**−70%** vs early R8 baseline `12,057`) · **`10/10` SEC 10-K filings** · **`2/2` World Cup standings** · **`2/2` IANA registries** · **`0` `planted_text` injections** · **RFC 9111** heuristic freshness (`A1-25`) · **`B3-5`** injection defense.
+**Official Hack the Flame 2.0 (`agent-search/1`) Results:**
+- **Best Practice Run (R21):** **`16/55` solved** · **`3,598` median tokens** (**−70%** vs early R8 baseline `12,057`) · `10/10` SEC 10-K filings · `2/2` World Cup standings · `2/2` IANA registries · `0` `planted_text` injections · RFC 9111 heuristic freshness (`A1-25`) · `B3-5` injection defense
+- **Official Final Run:** **`10/51` solved** · **`3,197` median tokens** (**−73%** vs R8) · **`7/9` Blocker 1** (structured tables/single-fact lookup) · `2/6` Blocker 7 · `1/5` Blocker 3
 
 Live example verified against `https://docs.python.org/3/library/json.html`: **29,037 raw HTML tokens → 2,914 outline tokens (90.0% saved)** across **51 structured slices**.
 
@@ -72,9 +77,9 @@ Start `python3 server.py --port 8080`, open `http://127.0.0.1:8080`, and click t
 
 Both controls in the search bar are **ranking boosts** (not hard filters):
 
-- **`role`** (`sales`, `engineering`, `research`, `security`, `general`) — adds `+12.0` score when a document matches the requested audience tag. `general` applies no role boost.
-- **`freshness`** (`7d`, `30d`, `90d`, `1y`, `any`, or keywords like `latest` / integer days) — adds `+10.0` when a page is within the requested age window and subtracts `22.0` when older. `any`/`null` applies no boost or penalty.
-- Separately, `_compute_trust_score()` reduces trust by `6` for pages >180 days old and `18` for pages >365 days old.
+- **`role`** (`finance`, `sales`, `engineering`, `research`, `security`, `legal`, `general`) — boosts pages matching the document's role tags plus URL/title and density-normalized body keyword matches. `general` applies no role boost.
+- **`freshness`** (`7d`, `30d`, `90d`, `1y`, `any`, keywords like `latest`, integer days, or `{"max_age_days": N}`) — adds `+10.0` when a page is within the requested age window and subtracts `22.0` when older. `any`/`null` applies no boost or penalty.
+- Separately, `_compute_trust_score()` reduces trust by `6` for pages >180 days old and `18` for pages >365 days old (archival gov/legal/research/reference sources are exempt).
 
 ---
 
@@ -84,11 +89,11 @@ Both controls in the search bar are **ranking boosts** (not hard filters):
 | --- | --- | --- |
 | `GET` | `/` | Interactive visual web UI (light/dark mode, live stepper, multi-series chart, quote verifier) |
 | `GET` | `/api` | JSON endpoint schema + corpus URL list |
-| `GET` | `/health` | Health check (`{"ok": true}`) |
-| `POST` | `/find` | `{"query": "str", "role": "str", "freshness": "str\|int\|null", "mode": "'live' \| 'demo'"}` |
+| `GET` | `/health` | Health check (`{"ok": true, "live_web": true, "search_provider": "..."}`) |
+| `POST` | `/find` | `{"query": "str", "role": "str", "freshness": "str\|int\|dict\|null", "mode": "'live' \| 'demo'"}` (supports `agent-search/1`) |
 | `POST` | `/ingest` | `{"url": "https://..."}` — safely fetch & index any public webpage (SSRF-guarded) |
-| `POST` | `/inspect` | `{"url": "str", "query": "str"}` |
-| `POST` | `/open` | `{"url": "str", "slice_id": "str"}` |
+| `POST` | `/inspect` | `{"url": "str", "query": "str"}` (supports `agent-search/1` auto-ingest) |
+| `POST` | `/open` | `{"url": "str", "slice_id": "str"}` (supports `agent-search/1` auto-ingest) |
 | `POST` | `/verify` | `{"url": "str", "slice_id": "str", "quote": "str"}` |
 
 Example `curl` workflow:
@@ -125,15 +130,17 @@ agent-search-engine/
 ├── ui/
 │   └── index.html      # Zero-dependency interactive web UI
 ├── tests/
-│   └── test_engine.py  # 13 unit, SSRF & end-to-end HTTP integration tests
-├── server.py           # Stdlib ThreadingHTTPServer exposing UI + JSON API
-├── benchmark.py        # Reproducible token savings, structure & citation benchmark
-├── SUBMISSION.md       # Ready-to-paste hackathon submission write-up
+│   └── test_engine.py  # 26 unit, parser, SSRF & agent-search/1 HTTP contract tests
+├── server.py           # Stdlib ThreadingHTTPServer exposing UI + JSON / agent-search/1 API
+├── benchmark.py        # Reproducible offline token savings, structure & citation benchmark
+├── run-benchmark.sh    # Official Hack the Flame 2.0 benchmark runner
+├── .env.example        # Optional TAVILY_API_KEY configuration template
+├── SUBMISSION.md       # Final hackathon submission write-up
 ├── LICENSE             # MIT License
 └── README.md
 ```
 
-> **Note on determinism:** `server.py` and `benchmark.py` pin `today=date(2026, 12, 26)` against the seeded offline corpus in `engine/corpus.py` so freshness scores and benchmark metrics are 100% reproducible on any machine without external network calls.
+> **Note on determinism:** `benchmark.py` pins `today=date(2026, 12, 26)` against the seeded offline corpus in `engine/corpus.py` so benchmark metrics are 100% reproducible offline; `server.py` defaults to `date.today()` and supports `--today YYYY-MM-DD` for deterministic runs.
 
 ---
 
